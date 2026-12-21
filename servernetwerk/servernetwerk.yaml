@@ -8,7 +8,7 @@ spec:
     exposeType: None
   definition:
     containerlab: |
-      name: test-network
+      name: serer-netwerk
 
       topology:
         nodes:
@@ -28,16 +28,20 @@ spec:
            switches1:
              kind: linux
              image: ghcr.io/srl-labs/network-multitool:latest
-              exec:
+             exec:
                 - ip link add br0 type bridge
                 - ip link set br0 up
                 - ip link set eth1 master br0
+                - ip link set eth2 master br0
+                - ip link set eth3 master br0
+                - ip link set eth4 master br0
+                - ip link set eth5 master br0
                 - ip link set eth1 up
                 - ip link set eth2 up
                 - ip link set eth3 up
                 - ip link set eth4 up
                 - ip link set eth5 up
-            dns1
+            dns1:
              kind: linux
              image: internetsystemsconsortium/bind9:9.20
              exec:
@@ -45,6 +49,6 @@ spec:
                 - ip addr add 10.10.10.2/24 dev eth1
                 - ip route add default via 10.10.10.1 dev eth1
               
-              links:
+             links:
                 - endpoints: ["r1:eth1", "switches1:eth1"]
                 - endpoints: ["dns1:eth1", "switches1:eth2"]
