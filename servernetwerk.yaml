@@ -1,0 +1,16 @@
+apiVersion: c9s.run/v1alpha1
+kind: Topology
+
+metadata:
+  name: test-network
+  namespace: isp-routing
+
+spec:
+  expose:
+    exposeType: ClusterIP
+
+  definition:
+    containerlab: |
+      name: test-network
+
+      topology:
