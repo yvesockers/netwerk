@@ -49,11 +49,40 @@ spec:
               interface eth2
                ip address 10.10.20.1/24
               !
+
+              interface eth3
+               ip address 10.10.23.1/30
+              !
               router ospf
                ospf router-id 2.2.2.2
                network 10.10.12.0/30 area 0
                network 10.10.20.0/24 area 0
+               network 10.10.23.1/30
+               passive-interface eth2
               !
+          r3:
+            kind: frr
+            image: quay.io/frrouting/frr:containerlab-10.7.1
+            daemons: [ospfd]
+            startup-config: |
+              frr version 10.7
+              frr defaults traditional
+              hostname r3
+              service integrated-vtysh-config
+              !
+              interface eth1
+               ip address 10.10.23.2/30
+              !
+              interface eth2
+               ip address 10.10.30.1/24
+              !
+              router ospf
+               ospf router-id 3.3.3.3
+               network 10.10.23.0/30 area 0
+               network 10.10.30.0/24 area 0
+               passive-interface eth2
+              !
+
       
           client1:
             kind: linux
@@ -71,14 +100,18 @@ spec:
               - ip addr add 10.10.20.2/24 dev eth1
               - ip route add 10.10.10.0/24 via 10.10.20.1 dev eth1
 
-        links:
+          client3:
+            kind: linux
+            image: ghcr.io/srl-labs/network-multitool:latest
+            exec:
+              - ip link set eth1 up
+              - ip addr add 10.10.30.2/24 dev eth1
+              - ip route add 10.10.10.0/24 via 10.10.30.1 dev eth1
+              - ip route add 10.10.20.0/24 via 10.10.30.1 dev eth1
 
-          - endpoints:
-              - client1:eth1
-              - r1:eth1
-          - endpoints:
-              - r1:eth2
-              - r2:eth1
-          - endpoints:
-              - r2:eth2
-              - client2:eth1
+        links:
+          - endpoints: ["client1:eth1", "r1:eth1"]
+          - endpoints: ["r1:eth2", "r2:eth1"]
+          - endpoints: ["r2:eth2", "client2:eth1"]
+          - endpoints: ["r2:eth3", "r3:eth1"]
+          - endpoints: ["r3:eth2", "client3:eth1"]
