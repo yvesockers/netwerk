@@ -8,7 +8,7 @@ spec:
     exposeType: None
   definition:
     containerlab: |
-      name: serer-netwerk
+      name: server-netwerk
 
       topology:
         nodes:
@@ -41,7 +41,7 @@ spec:
                 - ip link set eth3 up
                 - ip link set eth4 up
                 - ip link set eth5 up
-            dns1:
+           dns1:
              kind: linux
              image: internetsystemsconsortium/bind9:9.20
              exec:
@@ -49,6 +49,6 @@ spec:
                 - ip addr add 10.10.10.2/24 dev eth1
                 - ip route add default via 10.10.10.1 dev eth1
               
-             links:
+            links:
                 - endpoints: ["r1:eth1", "switches1:eth1"]
                 - endpoints: ["dns1:eth1", "switches1:eth2"]
