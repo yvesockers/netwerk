@@ -1,35 +1,54 @@
 apiVersion: c9s.run/v1alpha1
 kind: Topology
-
 metadata:
   name: test-network
   namespace: isp-routing
-
 spec:
   expose:
-    exposeType: ClusterIP
-
+    exposeType: None
   definition:
     containerlab: |
       name: test-network
 
       topology:
         nodes:
+          isp-router:
+            kind: frr
+            image: quay.io/frrouting/frr:containerlab-10.7.1
+            startup-config: |
+              frr version 10.7
+              frr defaults traditional
+              hostname isp-router
+              service integrated-vtysh-config
+              !
+              interface eth1
+               ip address 10.10.10.1/24
+              !
+              interface eth2
+               ip address 10.10.20.1/24
+              !
+
           client1:
             kind: linux
             image: ghcr.io/srl-labs/network-multitool:latest
             exec:
-              - ip addr add 10.10.10.1/24 dev eth1
               - ip link set eth1 up
+              - ip addr add 10.10.10.2/24 dev eth1
+              - ip route add 10.10.20.0/24 via 10.10.10.1 dev eth1
 
           client2:
             kind: linux
             image: ghcr.io/srl-labs/network-multitool:latest
             exec:
-              - ip addr add 10.10.10.2/24 dev eth1
               - ip link set eth1 up
+              - ip addr add 10.10.20.2/24 dev eth1
+              - ip route add 10.10.10.0/24 via 10.10.20.1 dev eth1
 
         links:
           - endpoints:
               - client1:eth1
+              - isp-router:eth1
+
+          - endpoints:
               - client2:eth1
+              - isp-router:eth2
